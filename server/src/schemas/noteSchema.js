@@ -15,6 +15,7 @@ C R U D
     }
  */
 
+import { ObjectId } from "mongodb";
 import Note from "../models/Note.js";
 
 const noteTypeDefs = `#graphql
@@ -33,6 +34,7 @@ const noteTypeDefs = `#graphql
 
     type Query {
         getNotes: [Note]
+        getNotesById(noteId: ID): Note
     }
 
     type Mutation {
@@ -42,6 +44,27 @@ const noteTypeDefs = `#graphql
 `;
 
 const noteResolvers = {
+    Query: {
+        // ambil based on yg lagi login
+        getNotes: async (parent, args, contextValue, info) => {
+            // sementara pakai userId manual terlebih dahulu
+            const userId = "6b12e75cfb064a0349292c9c"
+
+            const noteData = await Note.getNotes(userId)
+            return noteData
+
+        }, 
+
+        getNotesById: async (parent, args, contextValue, info) => {
+            // sementara pakai userId manual terlebih dahulu
+            const userId = "6b12e75cfb064a0349292c9c"
+            const {noteId} = args
+
+            const noteData = await Note.getNotesById(noteId)
+            return noteData
+        }
+    },
+
     Mutation: {
         addNote: async (parent, args, contextValue, info) => {
             const {payload} = args

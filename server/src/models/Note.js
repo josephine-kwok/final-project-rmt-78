@@ -9,6 +9,28 @@ export default class Note {
         return collection
     }
 
+    static async getNotes() {
+        const collection = this.getCollection()
+
+        const noteData = await collection.lookup({
+            'from': 'users',
+            'localField': '_id',
+            'foreignField': 'userId',
+            'as': 'notes'
+        }).get()
+
+        return noteData
+    }
+
+    static async getNotesById(noteId) {
+        const collection = this.getCollection()
+
+        const note_id = new ObjectId(noteId)
+
+        const data = await collection.where("_id", note_id).first();
+        return data
+    }
+
     static async addNote(payload, userId) {
         const collection = this.getCollection()
 
