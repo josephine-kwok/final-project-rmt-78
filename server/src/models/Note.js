@@ -51,4 +51,29 @@ export default class Note {
             ...body
         }
     }
+
+    static async updateNote(payload, noteId){
+        const collection = this.getCollection()
+
+        const {title, content} = payload
+        if (!title.trim()) throw new Error("Title required")
+
+        const note_id = new ObjectId(noteId)
+
+        const updatedData = {
+            title, 
+            content
+        }
+
+        const message = await collection.where("_id", "=", note_id).update(updatedData)
+        return message
+    }
+
+    static async deleteNote(noteId){
+        const collection = this.getCollection()
+        const note_id = new ObjectId(noteId)
+
+        const deleteData = await collection.where("_id", "=", note_id).delete();
+        return "Successful delete note"
+    }
 }

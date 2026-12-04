@@ -15,7 +15,6 @@ C R U D
     }
  */
 
-import { ObjectId } from "mongodb";
 import Note from "../models/Note.js";
 
 const noteTypeDefs = `#graphql
@@ -39,6 +38,8 @@ const noteTypeDefs = `#graphql
 
     type Mutation {
         addNote(payload: NoteInput): Note
+        updateNote(payload: NoteInput, noteId: ID): Note
+        deleteNote(noteId: ID): String
     }
 
 `;
@@ -74,6 +75,22 @@ const noteResolvers = {
 
             const newNote = await Note.addNote(payload, userId)
             return newNote
+        },
+
+        updateNote: async (parent, args, contextValue, info) => {
+            const {payload, noteId} = args
+
+            const updatedData = await Note.updateNote(payload, noteId)
+            return updatedData
+        }, 
+
+        deleteNote: async (parent, args, contextValue, info) => {
+            const {noteId} = args
+
+            const deletedData = await Note.deleteNote(noteId)
+            console.log(deletedData);
+            
+            return deletedData
         }
     }
 }
