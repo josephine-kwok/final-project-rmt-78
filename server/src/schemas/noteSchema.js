@@ -20,14 +20,14 @@ import Note from "../models/Note.js";
 const noteTypeDefs = `#graphql
 
     type Note {
-        _id: ID
-        title: String
+        _id: ID!
+        title: String!
         content: String
-        userId: ID
+        userId: ID!
     }
 
     input NoteInput {
-        title: String
+        title: String!
         content: String
     }
 
@@ -61,7 +61,7 @@ const noteResolvers = {
             const userId = "6b12e75cfb064a0349292c9c"
             const {noteId} = args
 
-            const noteData = await Note.getNotesById(noteId)
+            const noteData = await Note.getNotesById(noteId, userId)
             return noteData
         }
     },
@@ -79,15 +79,18 @@ const noteResolvers = {
 
         updateNote: async (parent, args, contextValue, info) => {
             const {payload, noteId} = args
+            const userId = "6b12e75cfb064a0349292c9c"
 
-            const updatedData = await Note.updateNote(payload, noteId)
+
+            const updatedData = await Note.updateNote(payload, noteId, userId)
             return updatedData
         }, 
 
         deleteNote: async (parent, args, contextValue, info) => {
             const {noteId} = args
+            const userId = "6b12e75cfb064a0349292c9c"
 
-            const deletedData = await Note.deleteNote(noteId)
+            const deletedData = await Note.deleteNote(noteId, userId)
             console.log(deletedData);
             
             return deletedData

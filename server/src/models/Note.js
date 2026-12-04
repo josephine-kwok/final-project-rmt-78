@@ -9,33 +9,33 @@ export default class Note {
         return collection
     }
 
-    static async getNotes() {
+    static async getNotes(userId) {
+        if (!ObjectId.isValid(userId)) throw new Error("Invalid user ID");
         const collection = this.getCollection()
 
-        const noteData = await collection.lookup({
-            'from': 'users',
-            'localField': '_id',
-            'foreignField': 'userId',
-            'as': 'notes'
-        }).get()
+        const user_id = new ObjectId(userId)
 
+        const noteData = await collection.where("userId", "=", user_id).get()
         return noteData
     }
 
-    static async getNotesById(noteId) {
+    static async getNotesById(noteId, userId) {
+        if(!ObjectId.isValid(noteId)) throw new Error("Invalid note ID")
         const collection = this.getCollection()
 
         const note_id = new ObjectId(noteId)
+        const user_id = new ObjectId(userId)
 
-        const data = await collection.where("_id", note_id).first();
+        const data = await collection.where("_id", note_id).where("userId", user_id).first();
         return data
     }
 
     static async addNote(payload, userId) {
+        if(!ObjectId.isValid(userId)) throw new Error("Invalid user ID")
         const collection = this.getCollection()
 
         const { title, content } = payload
-        if (!title) throw new Error("Title required")
+        if (typeof title !== "string" || !title.trim()) throw new Error("Title required")
 
         const user_id = new ObjectId(userId)
 
@@ -52,28 +52,41 @@ export default class Note {
         }
     }
 
-    static async updateNote(payload, noteId){
-        const collection = this.getCollection()
+    static async updateNote(payload, noteId, userId){
+        if (!ObjectId.isValid(noteId) || !ObjectId.isValid(userId)) {
+            throw new Error("Invalid ID");
+        }
 
+        const collection = this.getCollection()
         const {title, content} = payload
-        if (!title.trim()) throw new Error("Title required")
+        if (typeof title !== "string" || !title.trim()) throw new Error("Title required")
+
 
         const note_id = new ObjectId(noteId)
+        const user_id = new ObjectId(userId)
 
         const updatedData = {
             title, 
-            content
+            content: content || ""
         }
 
-        const message = await collection.where("_id", "=", note_id).update(updatedData)
+        const message = await collection.where("_id", "=", note_id).where("userId", "=", user_id).update(updatedData)
         return message
     }
 
-    static async deleteNote(noteId){
-        const collection = this.getCollection()
-        const note_id = new ObjectId(noteId)
+    static async deleteNote(noteId, userId){
+        if (!ObjectId.isValid(noteId) || !ObjectId.isValid(userId)) {
+            throw new Error("Invalid ID");
+        }
 
-        const deleteData = await collection.where("_id", "=", note_id).delete();
+        const collection = this.getCollection()
+
+        const note_id = new ObjectId(noteId)
+        const user_id = new ObjectId(userId)
+
+        const deleteData = await collection.where("_id", "=", note_id).where("userId", "=", user_id).delete();
+        if(!deleteData) throw new Error("Note not found")
         return "Successful delete note"
+
     }
 }
